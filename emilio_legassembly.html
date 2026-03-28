@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emilio for Saskatchewan | Legislative Assembly</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sk-green: #1c4d2d;
+            --sk-gold: #d4af37;
+            --light-gray: #f4f4f4;
+            --white: #ffffff;
+            --dark: #222;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--sk-green);
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--sk-gold);
+        }
+
+        header h1 {
+            font-family: 'Libre+Baskerville', serif;
+            margin: 0;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--sk-green);
+        }
+
+        .card h3 {
+            color: var(--sk-green);
+            margin-top: 0;
+        }
+
+        /* Voting System Styles */
+        #voting-section {
+            background: var(--white);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 12px;
+            margin-top: 3rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .vote-btn {
+            background-color: var(--sk-gold);
+            color: var(--dark);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .vote-btn:hover {
+            background-color: #c49f30;
+            transform: scale(1.05);
+        }
+
+        .vote-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            margin: 2rem 0;
+            height: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--sk-green);
+            transition: width 0.5s ease-in-out;
+        }
+
+        .status-msg {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .winner-banner {
+            display: none;
+            background: var(--sk-gold);
+            padding: 1rem;
+            margin-top: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Emilio</h1>
+    <p>For the Legislative Assembly of Saskatchewan</p>
+</header>
+
+<div class="container">
+    <h2 style="text-align: center;">Our Province. Our Future.</h2>
+    <p style="text-align: center;">Driving Saskatchewan toward a new era of prosperity and strength.</p>
+
+    <div class="platform-grid">
+        <div class="card">
+            <h3>Provincial Interests</h3>
+            <p>Advocating for the unique needs of our people to ensure Saskatchewan's voice is heard across the nation.</p>
+        </div>
+        <div class="card">
+            <h3>Provincial Super Power</h3>
+            <p>Transforming our province into a leading economic and social engine within the federation.</p>
+        </div>
+        <div class="card">
+            <h3>Middle Class Relief</h3>
+            <p>Strengthening the economy by lowering taxes and reducing the cost of living for working families.</p>
+        </div>
+        <div class="card">
+            <h3>Military Readiness</h3>
+            <p>Bolstering our defense capabilities and ensuring our provincial readiness is second to none.</p>
+        </div>
+    </div>
+
+    <div id="voting-section">
+        <h2>Cast Your Vote for Emilio</h2>
+        <p>Your voice matters. Help Emilio reach the 5-vote threshold to win the seat!</p>
+        
+        <div class="progress-container">
+            <div id="bar" class="progress-bar"></div>
+        </div>
+        
+        <p class="status-msg">Current Votes: <span id="vote-count">0</span> / 5</p>
+        
+        <button id="vote-btn" class="vote-btn" onclick="castVote()">Cast My Vote</button>
+        
+        <p id="voted-msg" style="display:none; color: #666; margin-top: 10px;">You have already cast your vote.</p>
+        
+        <div id="winner-banner" class="winner-banner">
+            THRESHOLD REACHED: Emilio has secured the seat!
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize or get votes from LocalStorage (Simulating a database)
+    let totalVotes = parseInt(localStorage.getItem('campaignVotes')) || 0;
+    const threshold = 5;
+
+    // Check if the user has already voted
+    window.onload = function() {
+        updateDisplay();
+        if (localStorage.getItem('userHasVoted') === 'true') {
+            disableVoting();
+        }
+    };
+
+    function castVote() {
+        if (localStorage.getItem('userHasVoted') === 'true') return;
+
+        totalVotes++;
+        localStorage.setItem('campaignVotes', totalVotes);
+        localStorage.setItem('userHasVoted', 'true');
+        
+        updateDisplay();
+        disableVoting();
+    }
+
+    function updateDisplay() {
+        document.getElementById('vote-count').innerText = totalVotes;
+        
+        // Calculate percentage for progress bar
+        const percent = Math.min((totalVotes / threshold) * 100, 100);
+        document.getElementById('bar').style.width = percent + '%';
+
+        // Check for winner
+        if (totalVotes >= threshold) {
+            document.getElementById('winner-banner').style.display = 'block';
+        }
+    }
+
+    function disableVoting() {
+        document.getElementById('vote-btn').disabled = true;
+        document.getElementById('vote-btn').innerText = 'Vote Counted';
+        document.getElementById('voted-msg').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
